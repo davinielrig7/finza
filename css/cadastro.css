@@ -1,0 +1,646 @@
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   PALETA FINZA
+===================================================== */
+
+:root {
+    --verde-finza: #10d98b;
+    --verde-finza-escuro: #08b879;
+    --verde-brilho: #16e49a;
+
+    --fundo: #011512;
+
+    --branco: #ffffff;
+
+    --texto: #14231f;
+    --texto-secundario: #71807a;
+
+    --borda: #dfe6e3;
+    --placeholder: #a2aaa7;
+}
+
+
+/* =====================================================
+   BODY
+===================================================== */
+
+body {
+
+    width: 100%;
+    min-height: 100vh;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: var(--fundo);
+
+}
+
+
+/* =====================================================
+   FUNDO DA PÁGINA
+===================================================== */
+
+.container {
+
+    position: relative;
+
+    width: 100%;
+    min-height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 100px 20px 70px;
+
+    overflow: hidden;
+
+    /*
+        IMAGEM DO FUNDO
+    */
+
+    background-image:
+
+        linear-gradient(
+            rgba(1, 21, 18, 0.72),
+            rgba(1, 21, 18, 0.78)
+        ),
+
+        url("../img/cadastrousuario.png");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+}
+
+
+/* =====================================================
+   BRILHO VERDE NO FUNDO
+===================================================== */
+
+.container::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        radial-gradient(
+            circle at 15% 50%,
+            rgba(16, 217, 139, 0.13),
+            transparent 28%
+        ),
+
+        radial-gradient(
+            circle at 85% 35%,
+            rgba(16, 217, 139, 0.09),
+            transparent 30%
+        );
+
+    pointer-events: none;
+
+}
+
+
+/* =====================================================
+   CURVA VERDE DECORATIVA
+===================================================== */
+
+.container::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 850px;
+    height: 850px;
+
+    left: -570px;
+    bottom: -500px;
+
+    border: 1px solid rgba(16, 217, 139, 0.35);
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 0 90px rgba(16, 217, 139, 0.025),
+        0 0 0 180px rgba(16, 217, 139, 0.015);
+
+    pointer-events: none;
+
+}
+
+
+/* =====================================================
+   CARD DE CADASTRO
+===================================================== */
+
+.cadastro-card {
+
+    position: relative;
+
+    z-index: 5;
+
+    width: 100%;
+
+    max-width: 440px;
+
+    /*
+        Como o cadastro possui mais campos
+        que o login, deixamos o card um pouco maior.
+    */
+
+    padding: 34px 40px 30px;
+
+    background: rgba(255, 255, 255, 0.98);
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.42);
+
+}
+
+
+/* =====================================================
+   LOGO DENTRO DO CARD
+===================================================== */
+
+.logo-container {
+
+    margin-bottom: 18px;
+
+}
+
+.logo-container img {
+
+    width: 105px;
+
+    height: auto;
+
+    display: block;
+
+}
+
+
+/* =====================================================
+   TÍTULO
+===================================================== */
+
+.titulo {
+
+    margin-bottom: 23px;
+
+}
+
+.titulo h1 {
+
+    color: var(--texto);
+
+    font-size: 23px;
+
+    font-weight: 600;
+
+    line-height: 1.25;
+
+    margin-bottom: 6px;
+
+}
+
+.titulo p {
+
+    color: var(--texto-secundario);
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =====================================================
+   CAMPOS
+===================================================== */
+
+.campo {
+
+    margin-bottom: 15px;
+
+}
+
+
+.campo label {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #53615c;
+
+    font-size: 11px;
+
+    font-weight: 500;
+
+}
+
+
+/* =====================================================
+   INPUT
+===================================================== */
+
+.campo input {
+
+    width: 100%;
+
+    height: 43px;
+
+    padding: 0 13px;
+
+    border: 1px solid var(--borda);
+
+    border-radius: 6px;
+
+    outline: none;
+
+    background: #ffffff;
+
+    color: var(--texto);
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+/* =====================================================
+   PLACEHOLDER
+===================================================== */
+
+.campo input::placeholder {
+
+    color: var(--placeholder);
+
+}
+
+
+/* =====================================================
+   INPUT FOCADO
+===================================================== */
+
+.campo input:focus {
+
+    border-color: var(--verde-finza);
+
+    box-shadow:
+        0 0 0 3px rgba(16, 217, 139, 0.10);
+
+}
+
+
+/* =====================================================
+   SENHA
+===================================================== */
+
+.senha-container {
+
+    position: relative;
+
+    width: 100%;
+
+}
+
+
+.senha-container input {
+
+    padding-right: 75px;
+
+}
+
+
+/* =====================================================
+   BOTÃO MOSTRAR SENHA
+===================================================== */
+
+.mostrar-senha {
+
+    position: absolute;
+
+    top: 50%;
+    right: 11px;
+
+    transform: translateY(-50%);
+
+    border: none;
+
+    background: transparent;
+
+    color: var(--verde-finza-escuro);
+
+    font-family: inherit;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+
+/* =====================================================
+   DICAS
+===================================================== */
+
+.dica {
+
+    display: block;
+
+    margin-top: 5px;
+
+    color: #929b97;
+
+    font-size: 9px;
+
+    line-height: 1.4;
+
+}
+
+
+/* =====================================================
+   "OBRIGATÓRIO"
+===================================================== */
+
+.obrigatorio {
+
+    color: #89938f;
+
+    font-size: 9px;
+
+    font-weight: 400;
+
+}
+
+
+/* =====================================================
+   ERROS
+===================================================== */
+
+.erro {
+
+    display: block;
+
+    margin-top: 5px;
+
+    color: #c0392b;
+
+    font-size: 10px;
+
+}
+
+
+/* =====================================================
+   BOTÃO CADASTRAR
+===================================================== */
+
+.btn-cadastrar {
+
+    width: 100%;
+
+    height: 45px;
+
+    margin-top: 5px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--verde-finza),
+            var(--verde-finza-escuro)
+        );
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+/* =====================================================
+   HOVER BOTÃO
+===================================================== */
+
+.btn-cadastrar:hover {
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 8px 22px rgba(16, 217, 139, 0.28);
+
+}
+
+
+/* =====================================================
+   BOTÃO SENDO CLICADO
+===================================================== */
+
+.btn-cadastrar:active {
+
+    transform: translateY(0);
+
+}
+
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+.login-link {
+
+    margin-top: 18px;
+
+    text-align: center;
+
+}
+
+
+.login-link p {
+
+    color: #89928e;
+
+    font-size: 10px;
+
+}
+
+
+.login-link a {
+
+    margin-left: 4px;
+
+    color: var(--verde-finza-escuro);
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+}
+
+
+.login-link a:hover {
+
+    text-decoration: underline;
+
+}
+
+
+/* =====================================================
+   TEXTO NO FUNDO
+===================================================== */
+
+.container::marker {
+    display: none;
+}
+
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+@media (max-width: 700px) {
+
+    .container {
+
+        padding:
+            60px 18px 40px;
+
+        background-position: center;
+
+    }
+
+
+    .cadastro-card {
+
+        max-width: 420px;
+
+        padding:
+            30px 28px 27px;
+
+    }
+
+}
+
+
+/* =====================================================
+   CELULAR
+===================================================== */
+
+@media (max-width: 450px) {
+
+    .container {
+
+        padding:
+            40px 14px;
+
+    }
+
+
+    .cadastro-card {
+
+        padding:
+            27px 22px 25px;
+
+        border-radius: 9px;
+
+    }
+
+
+    .logo-container img {
+
+        width: 95px;
+
+    }
+
+
+    .titulo h1 {
+
+        font-size: 21px;
+
+    }
+
+
+    .titulo p {
+
+        font-size: 11px;
+
+    }
+
+
+    .campo input {
+
+        height: 44px;
+
+    }
+
+}
+
+
+/* =====================================================
+   TELAS MUITO PEQUENAS
+===================================================== */
+
+@media (max-height: 700px) {
+
+    .container {
+
+        align-items: flex-start;
+
+        padding-top: 30px;
+
+        padding-bottom: 30px;
+
+    }
+
+}

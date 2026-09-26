@@ -1,0 +1,205 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    padding: 20px;
+}
+
+/* =========================
+   CONTAINER PRINCIPAL
+   ========================= */
+
+
+.login-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 16px;
+    padding: 40px 36px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================
+   LOGO / CABEÇALHO
+   ========================= */
+.logo {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.logo img {
+    max-width: 140px;
+    height: auto;
+}
+
+.logo h1 {
+    color: #16a34a;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.logo p {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+
+.subtitulo,
+.login-box h2 {
+    text-align: center;
+    color: #1e293b;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 28px;
+}
+
+/* =========================
+   CAMPOS DO FORMULÁRIO
+   (.campo -> login-empresas | .input-group -> login-usuario)
+   ========================= */
+.campo,
+.input-group {
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.campo label,
+.input-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.campo input,
+.input-group input {
+    padding: 12px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    outline: none;
+}
+
+.campo input::placeholder,
+.input-group input::placeholder {
+    color: #94a3b8;
+}
+
+.campo input:focus,
+.input-group input:focus {
+    border-color: #16a34a;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+/* =========================
+   BOTÃO DE ENTRAR
+   (.btn-login -> login-empresas | button -> login-usuario)
+   ========================= */
+.btn-login,
+.login-box button[type="submit"] {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-login:hover,
+.login-box button[type="submit"]:hover {
+    background: #15803d;
+}
+
+.btn-login:active,
+.login-box button[type="submit"]:active {
+    transform: scale(0.98);
+}
+
+/* =========================
+   LINK DE CADASTRO
+   (.cadastro -> login-empresas | .login-link -> login-usuario)
+   ========================= */
+.cadastro,
+.login-link {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.cadastro a,
+.login-link a {
+    color: #16a34a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cadastro a:hover,
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   RESPONSIVO
+   ========================= */
+@media (max-width: 480px) {
+    .login-box {
+        padding: 30px 22px;
+    }
+}
+.login-container {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 100px 20px 70px;
+
+    overflow: hidden;
+
+    background-image:
+        linear-gradient(
+            rgba(1, 21, 18, 0.72),
+            rgba(1, 21, 18, 0.78)
+        ),
+        url("../img/cadastrousuario.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
