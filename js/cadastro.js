@@ -6,18 +6,18 @@ const formCadastro = document.getElementById("formCadastro");
 
 const nome = document.getElementById("nome");
 const email = document.getElementById("email");
-const senha = document.getElementById("senha");
-
-const nomeEmpresa = document.getElementById("nome_empresa");
 const cnpj = document.getElementById("cnpj");
+const senha = document.getElementById("senha");
+const confirmarSenha = document.getElementById("confirmar_senha");
 
 const mostrarSenha = document.getElementById("mostrarSenha");
+const mostrarConfirmarSenha = document.getElementById("mostrarConfirmarSenha");
 
 const erroNome = document.getElementById("erroNome");
 const erroEmail = document.getElementById("erroEmail");
-const erroSenha = document.getElementById("erroSenha");
-const erroEmpresa = document.getElementById("erroEmpresa");
 const erroCnpj = document.getElementById("erroCnpj");
+const erroSenha = document.getElementById("erroSenha");
+const erroConfirmarSenha = document.getElementById("erroConfirmarSenha");
 
 const btnCadastrar = document.getElementById("btnCadastrar");
 
@@ -29,67 +29,50 @@ const btnCadastrar = document.getElementById("btnCadastrar");
 mostrarSenha.addEventListener("click", function () {
 
     if (senha.type === "password") {
-
         senha.type = "text";
-
         mostrarSenha.textContent = "Ocultar";
-
     } else {
-
         senha.type = "password";
-
         mostrarSenha.textContent = "Mostrar";
     }
+
 });
 
 
 // =========================================
-// FORMATA CNPJ
+// MOSTRAR / OCULTAR CONFIRMAR SENHA
+// =========================================
+
+mostrarConfirmarSenha.addEventListener("click", function () {
+
+    if (confirmarSenha.type === "password") {
+        confirmarSenha.type = "text";
+        mostrarConfirmarSenha.textContent = "Ocultar";
+    } else {
+        confirmarSenha.type = "password";
+        mostrarConfirmarSenha.textContent = "Mostrar";
+    }
+
+});
+
+
+// =========================================
+// MÁSCARA CNPJ
 // =========================================
 
 cnpj.addEventListener("input", function () {
 
-    let valor = cnpj.value;
+    let valor = cnpj.value.replace(/\D/g, "");
 
-    // Remove tudo que não for número
-    valor = valor.replace(/\D/g, "");
-
-    // Limita a 14 números
     valor = valor.substring(0, 14);
 
-    // Formata:
-    // 00.000.000/0000-00
-
-    if (valor.length > 12) {
-
-        valor = valor.replace(
-            /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2}).*/,
-            "$1.$2.$3/$4-$5"
-        );
-
-    } else if (valor.length > 8) {
-
-        valor = valor.replace(
-            /^(\d{2})(\d{3})(\d{3})(\d{0,4}).*/,
-            "$1.$2.$3/$4"
-        );
-
-    } else if (valor.length > 5) {
-
-        valor = valor.replace(
-            /^(\d{2})(\d{3})(\d{0,3}).*/,
-            "$1.$2.$3"
-        );
-
-    } else if (valor.length > 2) {
-
-        valor = valor.replace(
-            /^(\d{2})(\d{0,3}).*/,
-            "$1.$2"
-        );
-    }
+    valor = valor.replace(/^(\d{2})(\d)/, "$1.$2");
+    valor = valor.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
+    valor = valor.replace(/\.(\d{3})(\d)/, ".$1/$2");
+    valor = valor.replace(/(\d{4})(\d)/, "$1-$2");
 
     cnpj.value = valor;
+
 });
 
 
@@ -101,15 +84,16 @@ function limparErros() {
 
     erroNome.textContent = "";
     erroEmail.textContent = "";
-    erroSenha.textContent = "";
-    erroEmpresa.textContent = "";
     erroCnpj.textContent = "";
+    erroSenha.textContent = "";
+    erroConfirmarSenha.textContent = "";
 
     nome.classList.remove("input-erro");
     email.classList.remove("input-erro");
-    senha.classList.remove("input-erro");
-    nomeEmpresa.classList.remove("input-erro");
     cnpj.classList.remove("input-erro");
+    senha.classList.remove("input-erro");
+    confirmarSenha.classList.remove("input-erro");
+
 }
 
 
@@ -125,13 +109,12 @@ formCadastro.addEventListener("submit", function (event) {
 
 
     // =====================================
-    // NOME
+    // NOME DA EMPRESA
     // =====================================
 
     if (nome.value.trim() === "") {
 
-        erroNome.textContent =
-            "Digite seu nome.";
+        erroNome.textContent = "Digite o nome da empresa.";
 
         nome.classList.add("input-erro");
 
@@ -146,12 +129,11 @@ formCadastro.addEventListener("submit", function (event) {
     const emailValor = email.value.trim();
 
     const emailValido =
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValor);
+        /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(emailValor);
 
     if (emailValor === "") {
 
-        erroEmail.textContent =
-            "Digite seu e-mail.";
+        erroEmail.textContent = "Digite o e-mail.";
 
         email.classList.add("input-erro");
 
@@ -159,10 +141,25 @@ formCadastro.addEventListener("submit", function (event) {
 
     } else if (!emailValido) {
 
-        erroEmail.textContent =
-            "Digite um e-mail válido.";
+        erroEmail.textContent = "Digite um e-mail válido.";
 
         email.classList.add("input-erro");
+
+        formularioValido = false;
+    }
+
+
+    // =====================================
+    // CNPJ
+    // =====================================
+
+    const cnpjValor = cnpj.value.replace(/\D/g, "");
+
+    if (cnpjValor !== "" && cnpjValor.length !== 14) {
+
+        erroCnpj.textContent = "Digite um CNPJ válido.";
+
+        cnpj.classList.add("input-erro");
 
         formularioValido = false;
     }
@@ -174,8 +171,7 @@ formCadastro.addEventListener("submit", function (event) {
 
     if (senha.value === "") {
 
-        erroSenha.textContent =
-            "Digite sua senha.";
+        erroSenha.textContent = "Digite sua senha.";
 
         senha.classList.add("input-erro");
 
@@ -193,42 +189,24 @@ formCadastro.addEventListener("submit", function (event) {
 
 
     // =====================================
-    // NOME DA EMPRESA
+    // CONFIRMAR SENHA
     // =====================================
 
-    if (nomeEmpresa.value.trim() === "") {
+    if (confirmarSenha.value === "") {
 
-        erroEmpresa.textContent =
-            "Digite o nome da empresa.";
+        erroConfirmarSenha.textContent =
+            "Confirme sua senha.";
 
-        nomeEmpresa.classList.add("input-erro");
-
-        formularioValido = false;
-    }
-
-
-    // =====================================
-    // CNPJ
-    // =====================================
-
-    const cnpjNumeros =
-        cnpj.value.replace(/\D/g, "");
-
-    if (cnpjNumeros.length === 0) {
-
-        erroCnpj.textContent =
-            "Digite o CNPJ da empresa.";
-
-        cnpj.classList.add("input-erro");
+        confirmarSenha.classList.add("input-erro");
 
         formularioValido = false;
 
-    } else if (cnpjNumeros.length !== 14) {
+    } else if (confirmarSenha.value !== senha.value) {
 
-        erroCnpj.textContent =
-            "Digite um CNPJ válido com 14 números.";
+        erroConfirmarSenha.textContent =
+            "As senhas não coincidem.";
 
-        cnpj.classList.add("input-erro");
+        confirmarSenha.classList.add("input-erro");
 
         formularioValido = false;
     }
@@ -254,4 +232,5 @@ formCadastro.addEventListener("submit", function (event) {
 
     btnCadastrar.textContent =
         "Criando sua conta...";
+
 });

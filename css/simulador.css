@@ -1,0 +1,122 @@
+/* =========================================================
+   FINZA - SIMULADOR (somente o que é específico desta tela)
+   Base (reset, sidebar, topbar, botões, campos) vem do finza.css
+========================================================= */
+
+.pagina-simulador .sim-card {
+    margin-bottom: 18px;
+    padding: 22px;
+    background: #000000;
+    border-radius: var(--radius);
+    box-shadow: 0 2px 8px rgba(23, 33, 38, 0.04);
+}
+
+/* ===== Simulador: visual minimalista (escopo da página) ===== */
+.pagina-simulador { --g:#00d084; --linha:rgba(255,255,255,.09); --suave:rgba(255,255,255,.6); }
+
+.sec-h { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.sec-h .n { flex:none; width:26px; height:26px; border-radius:50%; background:rgba(0,208,132,.15); color:var(--g);
+            border:1px solid rgba(0,208,132,.5); display:grid; place-items:center; font-size:12px; font-weight:700; }
+.sec-h h2 { font-size:15px; margin:0; }
+.sec-h p  { font-size:11.5px; color:var(--suave); margin:2px 0 0; }
+
+.tag { font-size:10px; font-weight:600; letter-spacing:.2px; padding:2px 8px; border-radius:20px; margin-left:auto; white-space:nowrap; }
+.tag-banco     { color:#18e49b; background:rgba(0,208,132,.12); }
+.tag-informado { color:#7db8ff; background:rgba(80,160,255,.12); }
+.tag-estimado  { color:#ffc552; background:rgba(255,190,60,.12); }
+
+/* controles */
+.pagina-simulador input[type=number], .pagina-simulador input[type=text], .pagina-simulador select {
+    width:100%; padding:10px 12px; background:#0b0b0b; color:#fff; font:inherit; font-size:13px;
+    border:1px solid var(--linha); border-radius:8px; outline:none; }
+.pagina-simulador input:focus, .pagina-simulador select:focus { border-color:var(--g); }
+.pagina-simulador select option { background:#111; }
+.pagina-simulador .input-money { display:flex; align-items:center; background:#0b0b0b; border:1px solid var(--linha); border-radius:8px; padding-left:12px; }
+.pagina-simulador .input-money:focus-within { border-color:var(--g); }
+.pagina-simulador .input-money span { color:var(--suave); font-size:12px; }
+.pagina-simulador .input-money input { border:0; background:transparent; }
+.pagina-simulador .campo label { font-size:11.5px; color:var(--suave); font-weight:500; margin-bottom:6px; }
+.dica { display:block; margin-top:4px; font-size:10.5px; color:var(--suave); opacity:.75; }
+
+/* passo 1 */
+.decisoes { display:flex; flex-wrap:wrap; gap:8px; }
+.decisao { padding:9px 16px; background:transparent; color:#fff; font:inherit; font-size:12.5px; border:1px solid var(--linha);
+           border-radius:30px; cursor:pointer; transition:.15s; }
+.decisao:hover { border-color:rgba(0,208,132,.6); }
+.decisao.ativa { background:var(--g); border-color:var(--g); color:#00140d; font-weight:700; }
+
+/* layout 2 colunas */
+.grid-2 { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:18px; align-items:start; }
+.grid-2 .sim-card { margin-bottom:0; }
+.form-grid { gap:14px 16px; }
+
+/* dados reais */
+.real-item { padding:11px 0; border-bottom:1px solid var(--linha); }
+.real-item:first-child { padding-top:0; }
+.real-linha { display:flex; justify-content:space-between; gap:12px; font-size:12.5px; }
+.real-linha strong { font-size:13.5px; white-space:nowrap; }
+.real-item small { display:block; margin-top:3px; font-size:10.5px; color:var(--suave); line-height:1.4; }
+.aviso { padding:10px 12px; margin-bottom:12px; font-size:11.5px; line-height:1.45; background:rgba(255,190,60,.08);
+         border:1px solid rgba(255,190,60,.35); border-radius:8px; }
+.base-projecao { margin-top:14px; }
+.base-projecao label { display:block; font-size:11.5px; color:var(--suave); margin-bottom:6px; }
+
+/* premissas */
+details { margin-top:16px; border-top:1px solid var(--linha); padding-top:14px; }
+details summary { cursor:pointer; font-size:12.5px; font-weight:600; list-style:none; display:flex; align-items:center; gap:8px; }
+details summary::before { content:'▸'; color:var(--g); transition:.15s; }
+details[open] summary::before { transform:rotate(90deg); }
+details summary small { font-weight:400; color:var(--suave); }
+.tabela-scroll { overflow-x:auto; margin-top:12px; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--linha); }
+thead th { font-size:10.5px; font-weight:500; color:var(--suave); }
+.tabela-premissas input { width:80px; padding:7px 9px; }
+.nota { margin-top:12px; font-size:11px; line-height:1.55; color:var(--suave); }
+
+.pill { display:inline-block; padding:3px 11px; border-radius:20px; font-size:11px; font-weight:700; }
+.pill-pess { background:rgba(255,65,72,.15); color:#ff6d72; }
+.pill-esp  { background:rgba(255,255,255,.12); }
+.pill-otim { background:rgba(0,208,132,.15); color:#18e49b; }
+
+/* resultado */
+.recomendacao { margin-bottom:18px; padding:16px 18px; border-radius:10px; border:1px solid var(--linha); background:#0d0d0d; }
+.recomendacao strong { display:block; margin-bottom:4px; font-size:14.5px; }
+.recomendacao p { font-size:12px; line-height:1.55; color:rgba(255,255,255,.8); margin:0; }
+.recomendacao.bom    { border-color:rgba(0,208,132,.6); background:rgba(0,208,132,.07); }
+.recomendacao.alerta { border-color:rgba(255,190,60,.6); background:rgba(255,190,60,.07); }
+.recomendacao.ruim   { border-color:rgba(255,65,72,.6);  background:rgba(255,65,72,.07); }
+
+.cenarios { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.cen-card { padding:18px; background:#0d0d0d; border:1px solid var(--linha); border-radius:10px; }
+.cen-card.destaque { border-color:rgba(0,208,132,.55); }
+.cen-valor { margin-top:12px; font-size:24px; font-weight:700; }
+.cen-rot { font-size:11px; color:var(--suave); margin-bottom:14px; }
+.cen-linha { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--linha); font-size:12px; }
+.cen-linha span { color:var(--suave); }
+.cen-premissa { margin-top:10px; font-size:10.5px; color:var(--suave); }
+.positivo { color:#18e49b; } .negativo { color:#ff5a60; }
+td.positivo { color:#18e49b; } td.negativo { color:#ff5a60; }
+.tabela-resultado td { font-weight:600; white-space:nowrap; }
+.tabela-resultado tbody th { font-weight:500; }
+
+.sub { margin:0 0 10px; font-size:12.5px; font-weight:600; }
+.bloco { margin-top:22px; }
+.grafico svg { width:100%; height:auto; max-height:230px; }
+.grafico-leg { display:flex; flex-wrap:wrap; gap:14px; font-size:11px; margin-top:6px; color:var(--suave); }
+.grafico-leg i { display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:2px; }
+.duas-colunas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; margin-top:22px; }
+.lista { padding-left:17px; font-size:12px; line-height:1.55; color:rgba(255,255,255,.85); }
+.lista li { margin-bottom:6px; }
+.lista-risco li::marker { color:#ffc552; }
+.legenda-origem { display:none; }
+
+/* feedback quando o valor bate no limite */
+.pagina-simulador input.limite { border-color:#ff5a60 !important; }
+.pagina-simulador .input-money:has(input.limite) { border-color:#ff5a60; }
+.pagina-simulador input::placeholder { color:rgba(255,255,255,.3); }
+.cen-valor { overflow-wrap:anywhere; }
+.real-linha strong { overflow-wrap:anywhere; white-space:normal; text-align:right; }
+
+@media (max-width:1100px) { .grid-2, .duas-colunas { grid-template-columns:1fr; } }
+@media (max-width:800px)  { .cenarios { grid-template-columns:1fr; } .form-grid { grid-template-columns:1fr; } }

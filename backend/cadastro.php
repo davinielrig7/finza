@@ -1,254 +1,137 @@
 <?php
 
 require_once "../config/conexao.php";
+require_once __DIR__ . "/../config/validacao.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    http_response_code(405);
-    die("Método não permitido.");
+    header("Location: ../cadastro-usuario.php");
+    exit;
 }
 
-/*
-|--------------------------------------------------------------------------
-| DADOS RECEBIDOS DO FORMULÁRIO
-|--------------------------------------------------------------------------
-*/
+// =========================================
+// RECEBER DADOS
+// =========================================
 
 $nome = trim($_POST["nome"] ?? "");
 $email = trim($_POST["email"] ?? "");
+$cnpj = preg_replace("/\D/", "", $_POST["cnpj"] ?? "");
+$cnpj = $cnpj === "" ? null : $cnpj; // NULL: coluna é UNIQUE, "" repetido daria erro
 $senha = $_POST["senha"] ?? "";
-$empresa = trim($_POST["empresa"] ?? "");
-$cnpj = trim($_POST["cnpj"] ?? "");
+$confirmarSenha = $_POST["confirmar_senha"] ?? "";
 
-/*
-|--------------------------------------------------------------------------
-| VALIDAÇÕES
-|--------------------------------------------------------------------------
-*/
 
-if (
-    $nome === "" ||
-    $email === "" ||
-    $senha === "" ||
-    $empresa === "" ||
-    $cnpj === ""
-) {
-    http_response_code(400);
-    die("Preencha todos os campos.");
+// =========================================
+// VALIDAÇÕES
+// =========================================
+
+if ($nome === "" || $email === "" || $senha === "") {
+    die("Preencha todos os campos obrigatórios.");
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    http_response_code(400);
+if (!email_valido($email)) {
     die("Digite um e-mail válido.");
 }
 
 if (strlen($senha) < 6) {
-    http_response_code(400);
     die("A senha deve possuir pelo menos 6 caracteres.");
 }
 
-/*
-|--------------------------------------------------------------------------
-| VERIFICAR SE A EMPRESA EXISTE
-|--------------------------------------------------------------------------
-|
-| A empresa NÃO será criada aqui.
-| Estamos apenas procurando uma empresa que já existe.
-|
-*/
+if ($senha !== $confirmarSenha) {
+    die("As senhas não coincidem.");
+}
 
-$sql = "SELECT id FROM empresas WHERE nome = ? AND cnpj = ?";
+
+if ($cnpj !== null && strlen($cnpj) !== 14) {
+    die("O CNPJ deve possuir 14 dígitos.");
+}
+
+// =========================================
+// VERIFICAR E-MAIL EXISTENTE
+// =========================================
+
+$sql = "SELECT id FROM empresas WHERE email = ? OR (cnpj IS NOT NULL AND cnpj = ?)";
 
 $stmt = $conexao->prepare($sql);
 
-if (!$stmt) {
-    http_response_code(500);
-    die("Erro ao preparar consulta da empresa.");
-}
+$cnpjBusca = $cnpj ?? "";
+$stmt->bind_param("ss", $email, $cnpjBusca);
 
-$stmt->bind_param("ss", $empresa, $cnpj);
 $stmt->execute();
 
 $resultado = $stmt->get_result();
 
-if ($resultado->num_rows === 0) {
+if ($resultado->num_rows > 0) {
     $stmt->close();
-
-    http_response_code(404);
-    die("Empresa não encontrada. Verifique o nome e o CNPJ.");
-}
-
-$empresaEncontrada = $resultado->fetch_assoc();
-$empresa_id = $empresaEncontrada["id"];
-
-$stmt->close();
-
-/*
-|--------------------------------------------------------------------------
-| VERIFICAR SE O E-MAIL JÁ ESTÁ CADASTRADO
-|--------------------------------------------------------------------------
-*/
-
-$sql = "SELECT id FROM Usuarios WHERE email = ?";
-
-$stmt = $conexao->prepare($sql);
-
-if (!$stmt) {
-    http_response_code(500);
-    die("Erro ao verificar e-mail.");
-}
-
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$stmt->store_result();
-
-if ($stmt->num_rows > 0) {
-    $stmt->close();
-
-    http_response_code(409);
-    die("Este e-mail já está cadastrado.");
+    die("Este e-mail ou CNPJ já está cadastrado.");
 }
 
 $stmt->close();
 
-/*
-|--------------------------------------------------------------------------
-| GERAR ID DO USUÁRIO
-|--------------------------------------------------------------------------
-*/
 
-$usuario_id = gerarUUID();
+// =========================================
+// GERAR ID
+// =========================================
 
-/*
-|--------------------------------------------------------------------------
-| CRIPTOGRAFAR SENHA
-|--------------------------------------------------------------------------
-*/
+$id = sprintf(
+    "%04x%04x-%04x-%04x-%04x-%04x%04x%04x",
+    random_int(0, 0xffff),
+    random_int(0, 0xffff),
+    random_int(0, 0xffff),
+    random_int(0, 0x0fff) | 0x4000,
+    random_int(0, 0x3fff) | 0x8000,
+    random_int(0, 0xffff),
+    random_int(0, 0xffff),
+    random_int(0, 0xffff)
+);
+
+
+// =========================================
+// CRIPTOGRAFAR SENHA
+// =========================================
 
 $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 
-/*
-|--------------------------------------------------------------------------
-| INICIAR TRANSAÇÃO
-|--------------------------------------------------------------------------
-*/
 
-$conexao->begin_transaction();
+// =========================================
+// CADASTRAR EMPRESA
+// =========================================
 
-try {
+$sql = "INSERT INTO empresas
+        (id, nome, email, senha, cnpj)
+        VALUES (?, ?, ?, ?, ?)";
 
-    /*
-    |--------------------------------------------------------------------------
-    | CADASTRAR USUÁRIO
-    |--------------------------------------------------------------------------
-    */
+$stmt = $conexao->prepare($sql);
 
-    $sql = "INSERT INTO Usuarios
-            (id, nome, email, senha)
-            VALUES (?, ?, ?, ?)";
+$stmt->bind_param(
+    "sssss",
+    $id,
+    $nome,
+    $email,
+    $senhaHash,
+    $cnpj
+);
 
-    $stmt = $conexao->prepare($sql);
 
-    if (!$stmt) {
-        throw new Exception("Erro ao preparar cadastro do usuário.");
-    }
+// =========================================
+// EXECUTAR
+// =========================================
 
-    $stmt->bind_param(
-        "ssss",
-        $usuario_id,
-        $nome,
-        $email,
-        $senhaHash
-    );
-
-    if (!$stmt->execute()) {
-        throw new Exception("Erro ao cadastrar usuário.");
-    }
+if ($stmt->execute()) {
 
     $stmt->close();
+    $conexao->close();
 
-    /*
-    |--------------------------------------------------------------------------
-    | VINCULAR USUÁRIO À EMPRESA
-    |--------------------------------------------------------------------------
-    */
+    header("Location: ../login-usuario.php");
+    exit;
 
-    $vinculo_id = gerarUUID();
+} else {
 
-    $funcao = "VISUALIZADOR";
-
-    $sql = "INSERT INTO usuarios_empresas
-            (id, empresa_id, usuario_id, funcao)
-            VALUES (?, ?, ?, ?)";
-
-    $stmt = $conexao->prepare($sql);
-
-    if (!$stmt) {
-        throw new Exception("Erro ao preparar vínculo com empresa.");
-    }
-
-    $stmt->bind_param(
-        "ssss",
-        $vinculo_id,
-        $empresa_id,
-        $usuario_id,
-        $funcao
-    );
-
-    if (!$stmt->execute()) {
-        throw new Exception("Erro ao vincular usuário à empresa.");
-    }
+    $erro = $stmt->error;
 
     $stmt->close();
+    $conexao->close();
 
-    /*
-    |--------------------------------------------------------------------------
-    | CONFIRMAR
-    |--------------------------------------------------------------------------
-    */
-
-    $conexao->commit();
-
-    http_response_code(201);
-
-    echo "Usuário cadastrado com sucesso.";
-
-} catch (Exception $e) {
-
-    /*
-    |--------------------------------------------------------------------------
-    | DESFAZER TUDO CASO ALGUMA PARTE DÊ ERRO
-    |--------------------------------------------------------------------------
-    */
-
-    $conexao->rollback();
-
-    http_response_code(500);
-
-    echo "Erro ao realizar cadastro.";
-}
-
-/*
-|--------------------------------------------------------------------------
-| GERADOR DE UUID
-|--------------------------------------------------------------------------
-*/
-
-function gerarUUID()
-{
-    $data = random_bytes(16);
-
-    $data[6] = chr(
-        (ord($data[6]) & 0x0f) | 0x40
-    );
-
-    $data[8] = chr(
-        (ord($data[8]) & 0x3f) | 0x80
-    );
-
-    return vsprintf(
-        '%s%s-%s-%s-%s-%s%s%s',
-        str_split(bin2hex($data), 4)
-    );
+    die("Erro ao cadastrar empresa: " . $erro);
 }
 
 ?>

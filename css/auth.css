@@ -1,0 +1,144 @@
+/* =========================================================
+   FINZA - TELAS DE ACESSO (login e cadastro)
+   Base (cores, campos, botões) vem do finza.css.
+   Aqui fica só o layout do cartão central.
+========================================================= */
+
+.auth {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 30px;
+    background: #000000;
+    border: 3px solid #0b3b24;
+    border-radius: 10px;
+    box-shadow: var(--sombra);
+}
+
+.auth-logo {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.auth-logo img {
+    display: block;
+    width: 150px;
+    max-width: 60%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.auth-titulo {
+    margin-bottom: 20px;
+}
+
+.auth-titulo h1 {
+    margin-bottom: 5px;
+    color: var(--texto-claro);
+    font-size: 22px;
+}
+
+.auth-titulo p {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.auth-card .campo {
+    margin-bottom: 18px;
+}
+
+.auth-card .btn-bloco {
+    width: 100%;
+    margin-top: 5px;
+}
+
+.auth-link {
+    margin-top: 15px;
+    text-align: center;
+    color: var(--texto-secundario);
+    font-size: 11px;
+}
+
+.auth-link a {
+    font-weight: 700;
+}
+
+.auth-esqueci {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.auth-erro {
+    margin-bottom: 18px;
+    padding: 12px;
+    background: #ffe5e5;
+    border-radius: 6px;
+    color: #d93025;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* campo de senha com botão "Mostrar" */
+.senha-container {
+    position: relative;
+    width: 100%;
+}
+
+.senha-container input {
+    padding-right: 70px;
+}
+
+.mostrar-senha {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    min-height: auto;
+    padding: 3px 6px;
+    background: transparent;
+    color: var(--verde);
+    font-size: 11px;
+    transform: translateY(-50%);
+}
+
+.mostrar-senha:hover {
+    background: transparent;
+    box-shadow: none;
+    transform: translateY(-50%);
+}
+
+/* validação (cadastro) */
+.dica {
+    display: block;
+    margin-top: 4px;
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.erro {
+    display: block;
+    margin-top: 4px;
+    color: var(--erro);
+    font-size: 11px;
+}
+
+.campo input.input-erro {
+    border-color: var(--erro);
+}
+
+@media (max-width: 500px) {
+    .auth {
+        padding: 15px;
+    }
+
+    .auth-card {
+        padding: 22px;
+    }
+}

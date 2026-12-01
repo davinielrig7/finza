@@ -1,10 +1,13 @@
-    <?php
+<?php
 
-    $host = "127.0.0.1";
-    $usuario = "root";
-    $senha = "";
-    $banco = "Finza";
-    $porta = 3307;
+    // PHP 8.1+ lança exceção por padrão; o código do projeto trata erros pelo retorno (false)
+mysqli_report(MYSQLI_REPORT_OFF);
+
+$host = "127.0.0.1";
+$usuario = "root";
+$senha = "";
+$banco = "finza";
+$porta = 3306;
 
     $conexao = new mysqli(
         $host,

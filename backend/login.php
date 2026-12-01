@@ -1,79 +1,88 @@
+
 <?php
 
 session_start();
 
 require_once "../config/conexao.php";
+require_once __DIR__ . "/../config/validacao.php";
 
-// Verifica se o formulário foi enviado
+// Aceita somente POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../login.php");
+    header("Location: ../login-usuario.php");
     exit;
 }
 
-// Recebe os dados do formulário
+// Recebe os dados
 $email = trim($_POST["email"] ?? "");
 $senha = $_POST["senha"] ?? "";
 
-// Validação básica
+// Valida os campos
 if ($email === "" || $senha === "") {
-    die("Preencha todos os campos.");
+    header("Location: ../login-usuario.php?erro=1");
+    exit;
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    die("Digite um e-mail válido.");
+if (!email_valido($email)) {
+    header("Location: ../login-usuario.php?erro=1");
+    exit;
 }
 
-// Procura o usuário pelo e-mail
-$sql = "SELECT id, nome, email, senha
-        FROM usuarios
-        WHERE email = ?";
+// Procura a empresa pelo e-mail
+$sql = "
+    SELECT id, nome, email, senha
+    FROM empresas
+    WHERE email = ?
+    LIMIT 1
+";
 
 $stmt = $conexao->prepare($sql);
 
 if (!$stmt) {
-    die("Erro ao preparar consulta: " . $conexao->error);
+    die("Erro ao preparar consulta.");
 }
 
 $stmt->bind_param("s", $email);
-$stmt->execute();
+
+if (!$stmt->execute()) {
+    $stmt->close();
+    $conexao->close();
+    die("Erro ao executar consulta.");
+}
 
 $resultado = $stmt->get_result();
 
-// Verifica se encontrou o usuário
-if ($resultado->num_rows === 0) {
+// Verifica se a empresa existe
+if ($resultado->num_rows !== 1) {
     $stmt->close();
     $conexao->close();
 
-    die("E-mail ou senha incorretos.");
+    header("Location: ../login-usuario.php?erro=1");
+    exit;
 }
 
-$usuario = $resultado->fetch_assoc();
+$empresa = $resultado->fetch_assoc();
 
 // Verifica a senha
-if (!password_verify($senha, $usuario["senha"])) {
+if (!password_verify($senha, $empresa["senha"])) {
     $stmt->close();
     $conexao->close();
 
-    die("E-mail ou senha incorretos.");
+    header("Location: ../login-usuario.php?erro=1");
+    exit;
 }
 
-// Login realizado com sucesso
-
+// Login correto
 session_regenerate_id(true);
 
-$_SESSION["usuario_id"] = $usuario["id"];
-$_SESSION["usuario_nome"] = $usuario["nome"];
-$_SESSION["usuario_email"] = $usuario["email"];
+$_SESSION["empresa_id"] = $empresa["id"];
+$_SESSION["empresa_nome"] = $empresa["nome"];
+$_SESSION["empresa_email"] = $empresa["email"];
 
+// Fecha recursos
 $stmt->close();
 $conexao->close();
 
-// Redireciona após o login
-header("Location: ../dashboard.php");
-exit;
-
-
-// Redireciona após o login
+// Redireciona para o painel
 header("Location: ../dashboard.php");
 exit;
 

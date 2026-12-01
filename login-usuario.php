@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -8,125 +7,106 @@
 
     <title>Login - Finza</title>
 
-    <!-- CSS separado -->
-        <link rel="stylesheet" href="css/loginUsu.css">
+    <link rel="stylesheet" href="css/finza.css">
+    <link rel="stylesheet" href="css/auth.css">
 </head>
 
 <body>
 
-    <div class="login-container">
+    <main class="auth">
+        <div class="auth-card">
 
-        <div class="login-box">
-
-            <div class="logo">
-                <h1>FINZA</h1>
-                <p>Controle suas finanças</p>
+            <!-- LOGO -->
+            <div class="auth-logo">
+                <img src="img/finza-branco.png" alt="Finza">
             </div>
 
-            <h2>Login de Usuário</h2>
-
-            <form action="" method="POST">
-
-                <!-- ID -->
-                <div class="input-group">
-                    <label for="id">ID</label>
-
-                    <input
-                        type="number"
-                        id="id"
-                        name="id"
-                        placeholder="Digite o ID"
-                    >
+            <!-- FORMULÁRIO -->
+            <form action="backend/login.php" method="POST">
+                <?php if (isset($_GET["erro"])): ?>
+                 <div class="auth-erro">
+                     E-mail ou senha incorretos. Tente novamente.
                 </div>
+                <?php endif; ?>
 
+                <!-- E-MAIL -->
+                <div class="campo">
 
-                <!-- NOME -->
-                <div class="input-group">
-                    <label for="nome">Nome</label>
+                    <label for="email">
+                        E-mail
+                    </label>
 
-                    <input
-                        type="text"
-                        id="nome"
-                        name="nome"
-                        placeholder="Digite seu nome"
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Digite seu e-mail" 
                         required
                     >
+
                 </div>
-
-
-                <!-- EMAIL -->
-                <div class="input-group">
-                    <label for="email">E-mail</label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="Digite seu e-mail"
-                        required
-                    >
-                </div>
-
 
                 <!-- SENHA -->
-                <div class="input-group">
-                    <label for="senha">Senha</label>
+                <div class="campo">
 
-                    <input
-                        type="password"
-                        id="senha"
-                        name="senha"
-                        placeholder="Digite sua senha"
-                        required
-                    >
+                    <label for="senha">
+                        Senha
+                    </label>
+
+                    <div class="senha-container">
+
+                        <input 
+                            type="password" 
+                            id="senha" 
+                            name="senha" 
+                            placeholder="Digite sua senha" 
+                            minlength="6"
+                            autocomplete="current-password" 
+                            required
+                        >
+
+                        <button 
+                            type="button" 
+                            id="mostrarSenha" 
+                            class="mostrar-senha"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    <a href="#" class="auth-esqueci">Esqueceu a senha?</a>
+
                 </div>
 
-
-                <!-- CRIADO EM -->
-                <div class="input-group">
-                    <label for="criado_em">Criado em</label>
-
-                    <input
-                        type="datetime-local"
-                        id="criado_em"
-                        name="criado_em"
-                    >
-                </div>
-
-
-                <!-- ATUALIZADO EM -->
-                <div class="input-group">
-                    <label for="atualizado_em">Atualizado em</label>
-
-                    <input
-                        type="datetime-local"
-                        id="atualizado_em"
-                        name="atualizado_em"
-                    >
-                </div>
-
-
-                <!-- BOTÃO -->
-                <button type="submit">
+                <!-- BOTÃO ENTRAR -->
+                <button 
+                    type="submit" 
+                    class="btn btn-primary btn-bloco"
+                >
                     Entrar
                 </button>
 
-                 <div class="login-link">
+                <!-- CADASTRO -->
+                <div class="auth-link">
 
-                <p>
-                    Ainda não possui uma conta?
+                    <p>
+                        Ainda não possui uma conta?
 
-                    <a href="login-empresas.php">
-                        Cadastra-se
-                    </a>
-                </p>
+                        <a href="cadastro-usuario.php">
+                            Cadastre-se
+                        </a>
+                    </p>
 
-            </div>
+                </div>
+
             </form>
 
         </div>
+    </main>
 
-    </div>
+    <!-- JAVASCRIPT -->
+    <script src="js/login.js"></script>
 
 </body>
 

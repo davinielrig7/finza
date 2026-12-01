@@ -1,216 +1,121 @@
 <?php
-session_start();
+require_once __DIR__ . "/config/conexao.php";
+require_once __DIR__ . "/config/auth.php";
 
-if (!isset($_SESSION['usuario_id'])) {
-    header("Location: login.php");
-    exit;
+$empresa_id = exigir_login_pagina();
+$empresa_nome = $_SESSION["empresa_nome"] ?? "Minha Empresa";
+$pagina_atual = "dashboard";
+$titulo = "Tela inicial";
+$descricao = "Resumo financeiro da sua empresa.";
+
+function soma(mysqli $c, string $sql, string $empresa_id): float
+{
+    $stmt = $c->prepare($sql);
+    $stmt->bind_param("s", $empresa_id);
+    $stmt->execute();
+    $v = $stmt->get_result()->fetch_row()[0] ?? 0;
+    $stmt->close();
+    return (float)$v;
 }
+
+// Receitas recebidas / despesas pagas (valores que realmente movimentaram o caixa)
+$total_receitas = soma($conexao, "SELECT COALESCE(SUM(valor),0) FROM receitas WHERE empresa_id = ? AND status = 'RECEBIDA'", $empresa_id);
+$total_despesas = soma($conexao, "SELECT COALESCE(SUM(valor),0) FROM despesas WHERE empresa_id = ? AND status = 'PAGO'", $empresa_id);
+$resultado      = $total_receitas - $total_despesas;
+
+// Saldo de caixa = resultado + movimentações manuais (tabela fluxo_caixa)
+$manual_entradas = soma($conexao, "SELECT COALESCE(SUM(valor),0) FROM fluxo_caixa WHERE empresa_id = ? AND tipo = 'ENTRADA'", $empresa_id);
+$manual_saidas   = soma($conexao, "SELECT COALESCE(SUM(valor),0) FROM fluxo_caixa WHERE empresa_id = ? AND tipo = 'SAIDA'", $empresa_id);
+$saldo_caixa    = $resultado + $manual_entradas - $manual_saidas;
+
+// Próximas despesas pendentes (as vencidas aparecem primeiro)
+$stmt = $conexao->prepare(
+    "SELECT descricao, valor, data_vencimento
+     FROM despesas
+     WHERE empresa_id = ? AND status = 'PENDENTE'
+     ORDER BY data_vencimento ASC
+     LIMIT 5"
+);
+$stmt->bind_param("s", $empresa_id);
+$stmt->execute();
+$proximas = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
 ?>
+<?php include __DIR__ . "/partials/topo.php"; ?>
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <link rel="stylesheet" href="css/dashboard.css">
+        <section class="resumo-grid">
+            <div class="resumo-card recebidas">
+                <h3>Receitas</h3>
+                <strong><?= brl($total_receitas) ?></strong>
+                <span>Total de entradas</span>
+            </div>
+            <div class="resumo-card atrasadas">
+                <h3>Despesas</h3>
+                <strong><?= brl($total_despesas) ?></strong>
+                <span>Total de saídas</span>
+            </div>
+            <div class="resumo-card saldo<?= $resultado < 0 ? " negativo" : "" ?>">
+                <h3>Resultado</h3>
+                <strong><?= brl($resultado) ?></strong>
+                <span>Receitas menos despesas</span>
+            </div>
+            <div class="resumo-card saldo<?= $saldo_caixa < 0 ? " negativo" : "" ?>">
+                <h3>Caixa</h3>
+                <strong><?= brl($saldo_caixa) ?></strong>
+                <span>Saldo disponível</span>
+            </div>
+        </section>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Dashboard - Finance OS</title>
-
-    <link rel="stylesheet" href="css/dashboard.css">
-</head>
-
-<body>
-
-    <div class="layout">
-
-        <!-- MENU LATERAL -->
-        <aside class="sidebar">
-
-            <div class="logo">
-                Finance<span>OS</span>
+        <section class="dashboard-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Fluxo de Caixa</h3>
+                    <p>Entradas e saídas da empresa</p>
+                </div>
+                <div class="chart-placeholder">Gráfico do fluxo de caixa</div>
             </div>
 
-            <nav>
-                <a href="dashboard.php" class="active">
-                    Dashboard
-                </a>
-
-                <a href="receitas.php">
-                    Receitas
-                </a>
-
-                <a href="despesas.php">
-                    Despesas
-                </a>
-
-                <a href="fluxo-caixa.php">
-                    Fluxo de Caixa
-                </a>
-
-                <a href="categorias.php">
-                    Categorias
-                </a>
-
-                <a href="clientes.php">
-                    Clientes
-                </a>
-
-                <a href="fornecedores.php">
-                    Fornecedores
-                </a>
-
-                <a href="funcionarios.php">
-                    Funcionários
-                </a>
-
-                <a href="simulador.php">
-                    Simulador
-                </a>
-            </nav>
-
-            <a href="logout.php" class="logout">
-                Sair
-            </a>
-
-        </aside>
-
-
-        <!-- CONTEÚDO -->
-        <main class="main">
-
-            <header class="topbar">
-
-                <div>
-                    <h1>Dashboard</h1>
-                    <p>Visão geral da sua empresa</p>
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Alertas</h3>
+                    <p>Informações importantes</p>
                 </div>
-
-                <div class="empresa">
-                    Minha Empresa
+                <div class="alert">
+                    <strong>Nenhum alerta</strong>
+                    <span>Quando houver alguma pendência ela aparecerá aqui.</span>
                 </div>
-
-            </header>
-
-
-            <!-- CARDS -->
-            <section class="cards">
-
-                <div class="card receita">
-                    <span>Receitas</span>
-                    <h2>R$ 25.000,00</h2>
-                    <p>Entradas</p>
+                <div class="alert">
+                    <strong>Finza</strong>
+                    <span>Mantenha seus dados financeiros atualizados.</span>
                 </div>
+            </div>
+        </section>
 
-                <div class="card despesa">
-                    <span>Despesas</span>
-                    <h2>R$ 15.000,00</h2>
-                    <p>Saídas</p>
-                </div>
-
-                <div class="card resultado">
-                    <span>Resultado</span>
-                    <h2>R$ 10.000,00</h2>
-                    <p>Receitas - Despesas</p>
-                </div>
-
-                <div class="card caixa">
-                    <span>Fluxo de Caixa</span>
-                    <h2>R$ 18.000,00</h2>
-                    <p>Saldo atual</p>
-                </div>
-
-            </section>
-
-
-            <!-- GRÁFICO -->
-            <section class="dashboard-grid">
-
-                <div class="panel chart-panel">
-
-                    <div class="panel-header">
-                        <div>
-                            <h3>Fluxo de Caixa</h3>
-                            <p>Entradas e saídas da empresa</p>
-                        </div>
-                    </div>
-
-                    <div class="chart">
-                        Gráfico aqui
-                    </div>
-
-                </div>
-
-
-                <!-- ALERTAS -->
-                <div class="panel">
-
-                    <div class="panel-header">
-                        <div>
-                            <h3>Alertas</h3>
-                            <p>Informações importantes</p>
-                        </div>
-                    </div>
-
-                    <div class="alert">
-                        <strong>Despesa próxima</strong>
-                        <span>Fornecedor X - R$ 2.000,00</span>
-                    </div>
-
-                    <div class="alert">
-                        <strong>Receita pendente</strong>
-                        <span>Cliente Y - R$ 3.500,00</span>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- PARTE INFERIOR -->
-            <section class="bottom-grid">
-
-                <div class="panel">
-
+        <section class="dashboard-grid">
+            <div class="panel">
+                <div class="panel-header">
                     <h3>Próximas despesas</h3>
-
-                    <div class="item">
-                        <span>Fornecedor X</span>
-                        <strong>R$ 2.000,00</strong>
-                    </div>
-
-                    <div class="item">
-                        <span>Internet</span>
-                        <strong>R$ 300,00</strong>
-                    </div>
-
-                    <div class="item">
-                        <span>Energia</span>
-                        <strong>R$ 450,00</strong>
-                    </div>
-
+                    <p>Despesas próximas do vencimento</p>
                 </div>
+                <?php if (empty($proximas)): ?>
+                    <div class="painel-item">
+                        <span>Nenhuma despesa pendente</span>
+                        <strong><?= brl(0) ?></strong>
+                    </div>
+                <?php else: foreach ($proximas as $d): ?>
+                    <div class="painel-item">
+                        <span><?= h($d["descricao"]) ?> &middot; <?= h(date("d/m/Y", strtotime($d["data_vencimento"]))) ?></span>
+                        <strong><?= brl((float)$d["valor"]) ?></strong>
+                    </div>
+                <?php endforeach; endif; ?>
+            </div>
 
-
-                <div class="panel simulator">
-
-                    <h3>Simulador</h3>
-
-                    <p>
-                        Quer testar uma decisão antes de executá-la?
-                    </p>
-
-                    <a href="simulador.php">
-                        Abrir simulador
-                    </a>
-
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
+            <div class="panel simulator">
+                <h3>Simulador</h3>
+                <p>Teste uma decisão financeira antes de executá-la.</p>
+                <a href="simulador.php" class="btn btn-primary">Abrir simulador</a>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
